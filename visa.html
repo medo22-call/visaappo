@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISA</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            direction: rtl;
+            margin: 0;
+            box-sizing: border-box;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: #2d3748;
+            padding: 55px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4299e1;
+            margin: 0 0 10px 0;
+            font-size: 3.5rem;
+        }
+
+        .input-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #a0aec0;
+        }
+
+        .input-group input,
+        .input-group select,
+        .search-container input,
+        .search-container select {
+            padding: 12px;
+            background-color: #4a5568;
+            border: 1px solid #4a5568;
+            color: #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .search-container input:focus,
+        .search-container select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.5);
+        }
+
+        .input-group input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        .button-group, .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .button-group {
+            padding: 0px 60px;
+        }
+
+        .button-group button, .search-container button {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .button-group .add-btn { background-color: #38a169; color: white; }
+        .button-group .add-btn:hover { background-color: #2f855a; }
+        .button-group .update-btn { background-color: #4299e1; color: white; }
+        .button-group .update-btn:hover { background-color: #3182ce; }
+        .button-group .delete-btn { background-color: #e53e3e; color: white; }
+        .button-group .delete-btn:hover { background-color: #c53030; }
+        .button-group .print-btn { background-color: #718096; color: white; }
+        .button-group .print-btn:hover { background-color: #4a5568; }
+        .button-group .print-selected-btn { background-color: #805ad5; color: white; }
+        .button-group .print-selected-btn:hover { background-color: #6b46c1; }
+        .button-group .clear-btn { background-color: #ed8936; color: white; }
+        .button-group .clear-btn:hover { background-color: #dd6b20; }
+        .button-group .download-btn { background-color: #9f7aea; color: white; }
+        .button-group .download-btn:hover { background-color: #805ad5; }
+        .button-group .upload-btn { background-color: #48bb78; color: white; }
+        .button-group .upload-btn:hover { background-color: #38a169; }
+        .button-group .refresh-btn { background-color: #38b2ac; color: white; }
+        .button-group .refresh-btn:hover { background-color: #319795; }
+        .button-group .images-btn { background-color: #d69e2e; color: white; }
+        .button-group .images-btn:hover { background-color: #b7791f; }
+        .button-group .delete-selected-btn { background-color: #e8140c; color: white; }
+        .button-group .delete-selected-btn:hover { background-color: #9c4221; }
+        /* NEW: image backup buttons */
+        .button-group .img-backup-btn { background-color: #667eea; color: white; }
+        .button-group .img-backup-btn:hover { background-color: #5a67d8; }
+        .button-group .img-restore-btn { background-color: #b794f4; color: white; }
+        .button-group .img-restore-btn:hover { background-color: #9f7aea; }
+
+        /* Password Modal */
+        .pw-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .pw-modal-overlay.open { display: flex; }
+        .pw-modal {
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            border-radius: 12px;
+            padding: 32px 28px;
+            width: 360px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .pw-modal-icon { font-size: 2.8rem; text-align: center; }
+        .pw-modal h3 {
+            margin: 0;
+            color: #fc8181;
+            font-size: 1.15rem;
+            text-align: center;
+        }
+        .pw-modal-count {
+            background: #1a202c;
+            border-radius: 8px;
+            padding: 10px 14px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fc8181;
+        }
+        .pw-modal-count span { font-size: 0.85rem; color: #a0aec0; display: block; font-weight: normal; margin-top: 2px; }
+        .pw-modal-warning {
+            font-size: 0.82rem;
+            color: #fc8181;
+            background: rgba(229,62,62,0.1);
+            border: 1px solid rgba(229,62,62,0.3);
+            border-radius: 6px;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        .pw-modal label { font-size: 0.9rem; color: #a0aec0; margin-bottom: 4px; display: block; }
+        .pw-modal-input-wrap { position: relative; }
+        .pw-modal input[type="password"],
+        .pw-modal input[type="text"] {
+            width: 100%;
+            padding: 11px 44px 11px 14px;
+            background: #1a202c;
+            border: 2px solid #4a5568;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            letter-spacing: 2px;
+        }
+        .pw-modal input:focus { outline: none; border-color: #fc8181; }
+        .pw-modal input.pw-error { border-color: #e53e3e; animation: shake 0.3s ease; }
+        .pw-toggle-btn {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #718096;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+        }
+        .pw-toggle-btn:hover { color: #a0aec0; }
+        .pw-error-text {
+            color: #fc8181;
+            font-size: 0.82rem;
+            text-align: center;
+            min-height: 18px;
+        }
+        .pw-modal-actions { display: flex; gap: 10px; }
+        .pw-confirm-btn {
+            flex: 1;
+            padding: 11px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .pw-confirm-btn:hover { background: #c53030; }
+        .pw-confirm-btn:disabled { background: #4a5568; cursor: not-allowed; }
+        .pw-cancel-btn {
+            flex: 1;
+            padding: 11px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .pw-cancel-btn:hover { background: #718096; }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25%      { transform: translateX(-6px); }
+            75%      { transform: translateX(6px); }
+        }
+
+        .search-container input { flex-grow: 1; max-width: 250px; }
+        .search-container select { min-width: 180px; }
+        .search-container .search-btn { background-color: #4299e1; color: white; }
+        .search-container .search-btn:hover { background-color: #3182ce; }
+        .search-container .reset-btn { background-color: #718096; color: white; }
+        .search-container .reset-btn:hover { background-color: #4a5568; }
+
+        .multi-select-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .multi-select-controls button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .select-all-btn { background-color: #4299e1; color: white; }
+        .select-all-btn:hover { background-color: #3182ce; }
+        .clear-selection-btn { background-color: #718096; color: white; }
+        .clear-selection-btn:hover { background-color: #4a5568; }
+        .selected-count { color: #4299e1; font-weight: bold; }
+
+        .records-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background-color: #4a5568;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 180px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .stat-card .stat-label { font-size: 0.9rem; color: #a0aec0; margin-bottom: 5px; }
+        .stat-card .stat-value { font-size: 1.8rem; font-weight: bold; color: #4299e1; }
+        .stat-card .stat-subtext { font-size: 0.8rem; color: #718096; margin-top: 5px; }
+        .stat-card.total-records .stat-value { color: #38a169; }
+        .stat-card.filtered-records .stat-value { color: #ed8936; }
+        .stat-card.selected-records .stat-value { color: #805ad5; }
+        .stat-card.export-records .stat-value { color: #9f7aea; }
+
+        .file-upload-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #4a5568;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .file-upload-container input[type="file"] { display: none; }
+
+        .file-upload-label {
+            background-color: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .file-upload-label:hover { background-color: #38a169; }
+        .file-name { color: #a0aec0; font-size: 0.9rem; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* ── IMAGE UPLOAD PANEL ── */
+        .image-upload-panel {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            border: 2px dashed #4a5568;
+            border-radius: 12px;
+            padding: 24px;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .image-upload-panel.visible { display: flex; }
+        .image-upload-panel.drag-over { border-color: #d69e2e; background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%); box-shadow: 0 0 0 3px rgba(214,158,46,0.3); }
+
+        .image-upload-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .image-upload-panel-header h3 {
+            margin: 0;
+            color: #d69e2e;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .image-upload-panel-header .panel-selected-info {
+            font-size: 0.85rem;
+            color: #a0aec0;
+            background: #4a5568;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .panel-selected-info span { color: #d69e2e; font-weight: bold; }
+
+        .image-drop-zone {
+            border: 2px dashed #4a5568;
+            border-radius: 10px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .image-drop-zone:hover, .image-drop-zone.drag-active {
+            border-color: #d69e2e;
+            background-color: rgba(214,158,46,0.06);
+        }
+
+        .image-drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .drop-zone-icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .drop-zone-label { font-size: 1rem; color: #a0aec0; }
+        .drop-zone-label strong { color: #d69e2e; }
+        .drop-zone-formats { font-size: 0.78rem; color: #718096; margin-top: 6px; }
+
+        /* Image preview grid */
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #1a202c;
+            border: 2px solid #4a5568;
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .image-preview-item:hover { border-color: #d69e2e; }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-preview-info {
+            padding: 6px 8px;
+            font-size: 0.72rem;
+            color: #a0aec0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-preview-remove {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            background: rgba(229,62,62,0.85);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background 0.2s;
+        }
+
+        .image-preview-remove:hover { background: #c53030; }
+
+        .image-upload-panel-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .upload-images-btn {
+            background-color: #d69e2e;
+            color: #1a202c;
+            font-weight: bold;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .upload-images-btn:hover { background-color: #b7791f; color: white; }
+        .upload-images-btn:disabled { background-color: #4a5568; color: #718096; cursor: not-allowed; }
+
+        .cancel-images-btn {
+            background-color: #4a5568;
+            color: #e2e8f0;
+            font-weight: bold;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        .cancel-images-btn:hover { background-color: #718096; }
+
+        .upload-progress-text { color: #a0aec0; font-size: 0.88rem; }
+
+        /* ── IMAGES GALLERY PANEL ── */
+        .images-gallery-panel {
+            background: #1a202c;
+            border-radius: 12px;
+            padding: 24px;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .images-gallery-panel.visible { display: flex; }
+
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .gallery-header h3 { margin: 0; color: #d69e2e; font-size: 1.2rem; }
+
+        .gallery-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .gallery-controls input, .gallery-controls select {
+            padding: 8px 12px;
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .gallery-controls button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .gallery-close-btn { background: #4a5568; color: white; }
+        .gallery-close-btn:hover { background: #718096; }
+
+        .gallery-delete-selected-btn { background: #e53e3e; color: white; }
+        .gallery-delete-selected-btn:hover { background: #c53030; }
+
+        .gallery-select-all-btn { background: #4299e1; color: white; }
+        .gallery-select-all-btn:hover { background: #3182ce; }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
+        }
+
+        .gallery-item {
+            background: #2d3748;
+            border: 2px solid #4a5568;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .gallery-item:hover { border-color: #d69e2e; transform: translateY(-2px); }
+        .gallery-item.gallery-selected { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.3); }
+
+        .gallery-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-item-info {
+            padding: 8px 10px;
+        }
+
+        .gallery-item-name {
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .gallery-item-meta {
+            font-size: 0.7rem;
+            color: #718096;
+        }
+
+        .gallery-item-badge {
+            font-size: 0.68rem;
+            background: #d69e2e;
+            color: #1a202c;
+            border-radius: 3px;
+            padding: 1px 5px;
+            display: inline-block;
+            margin-top: 3px;
+            font-weight: bold;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gallery-item-checkbox {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #4299e1;
+        }
+
+        .gallery-empty {
+            text-align: center;
+            color: #718096;
+            padding: 40px;
+            font-size: 1rem;
+        }
+
+        .gallery-empty .gallery-empty-icon { font-size: 3rem; margin-bottom: 10px; }
+
+        .gallery-stats-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: #a0aec0;
+            flex-wrap: wrap;
+        }
+
+        .gallery-stats-bar span strong { color: #d69e2e; }
+
+        /* Images count badge on table rows */
+        .img-badge {
+            display: inline-block;
+            background: #d69e2e;
+            color: #1a202c;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            padding: 1px 7px;
+            font-weight: bold;
+            margin-right: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .img-badge:hover { background: #b7791f; }
+
+        /* ── LIGHTBOX ── */
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-overlay.open { display: flex; }
+
+        .lightbox-toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26,32,44,0.95);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 2001;
+        }
+
+        .lightbox-title { color: #e2e8f0; font-size: 0.95rem; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .lightbox-controls { display: flex; gap: 8px; align-items: center; }
+
+        .lightbox-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 14px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .lightbox-btn:hover { background: #718096; }
+        .lightbox-btn.danger:hover { background: #c53030; }
+
+        /* Zoom controls */
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #2d3748;
+            border-radius: 8px;
+            padding: 4px 8px;
+        }
+
+        .zoom-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            line-height: 1;
+        }
+
+        .zoom-btn:hover { background: #63b3ed; }
+
+        .zoom-level-display {
+            color: #a0aec0;
+            font-size: 0.82rem;
+            min-width: 42px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .zoom-reset-btn {
+            background: #4a5568;
+            color: #a0aec0;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            transition: background 0.2s;
+        }
+
+        .zoom-reset-btn:hover { background: #718096; color: white; }
+
+        .lightbox-img-container {
+            max-width: 90vw;
+            max-height: 80vh;
+            margin-top: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: default;
+            user-select: none;
+        }
+
+        .lightbox-img-container img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            object-fit: contain;
+            transform-origin: center center;
+            transition: transform 0.15s ease;
+            pointer-events: none;
+        }
+
+        .lightbox-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(74,85,104,0.8);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            z-index: 2001;
+        }
+
+        .lightbox-nav:hover { background: rgba(66,153,225,0.8); }
+        .lightbox-nav.prev { right: 20px; }
+        .lightbox-nav.next { left: 20px; }
+
+        .lightbox-counter {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #a0aec0;
+            font-size: 0.9rem;
+            background: rgba(26,32,44,0.8);
+            padding: 6px 16px;
+            border-radius: 20px;
+        }
+
+        /* table */
+        .table-wrapper { position: relative; margin-bottom: 60px; }
+        .data-table-container { overflow-x: auto; max-height: 500px; margin-bottom: 10px; }
+        .data-table { width: 100%; border-collapse: collapse; text-align: right; }
+        .data-table th, .data-table td { padding: 15px; border: 1px solid #4a5568; font-size: 0.95rem; }
+        .data-table th { background-color: #4a5568; color: #e2e8f0; font-weight: bold; text-transform: uppercase; position: sticky; top: 0; z-index: 10; }
+        .data-table tbody tr { transition: background-color 0.2s ease; cursor: pointer; }
+        .data-table tbody tr:hover { background-color: #4a5568; }
+        .data-table tbody tr.selected { background-color: #553c9a; }
+        .data-table tbody tr.multi-selected { background-color: #2d5282; }
+        .checkbox-cell { width: 40px; text-align: center; }
+        .checkbox-cell input[type="checkbox"] { transform: scale(1.2); cursor: pointer; }
+
+        /* Print-only hide for images column */
+        @media print {
+            .col-images { display: none !important; }
+        }
+
+        .status-message {
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .status-message.success { background-color: #2f855a; color: white; }
+        .status-message.error { background-color: #c53030; color: white; }
+        .status-message.info { background-color: #4299e1; color: white; }
+
+        .loading { text-align: center; padding: 20px; color: #4299e1; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background-color: #2d3748;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            text-align: center;
+            border: 1px solid #4a5568;
+            width: 350px;
+        }
+
+        .modal h3 { margin-top: 0; color: #4299e1; }
+
+        .modal-options { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
+
+        .modal-option {
+            background-color: #4a5568;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .modal-option:hover { background-color: #2d3748; }
+        .modal-option.selected { background-color: #4299e1; color: white; }
+        .modal button { padding: 8px 15px; margin: 10px 5px 0; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .modal .confirm-yes { background-color: #38a169; color: white; }
+        .modal .confirm-no { background-color: #718096; color: white; }
+        .modal .confirm-cancel { background-color: #e53e3e; color: white; }
+
+        .file-upload-container2 { display: flex; align-items: center; gap: 10px; background-color: #4a5568; padding: 10px 15px; border-radius: 8px; }
+        .file-upload-container2 input[type="file"] { display: none; }
+
+        .pagination-container {
+            position: absolute;
+            bottom: -50px;
+            left: 0; right: 0;
+            background-color: #2d3748;
+            padding: 10px 0;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .pagination { display: flex; justify-content: center; gap: 10px; }
+
+        .pagination button {
+            padding: 8px 12px;
+            background-color: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .pagination button:hover { background-color: #2d3748; }
+        .pagination button.active { background-color: #4299e1; font-weight: bold; }
+        .pagination button:disabled { background-color: #718096; cursor: not-allowed; }
+
+        .pagination-info {
+            color: #a0aec0;
+            margin: 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pagination-info .record-count { color: #4299e1; font-weight: bold; }
+
+        .print-preview { display: none; }
+
+        @media print {
+            body { background-color: white; color: black; padding: 0; margin: 0; }
+            .app-container { box-shadow: none; background-color: white; padding: 20px; max-width: none; width: 100%; }
+            .button-group, .search-container, .input-fields, .multi-select-controls,
+            .pagination-container, .file-upload-container, .records-stats,
+            .image-upload-panel, .images-gallery-panel, .lightbox-overlay { display: none !important; }
+            .data-table th, .data-table td { border-color: #000; }
+            .data-table th { background-color: #f0f0f0; color: black; }
+            .data-table tbody tr { background-color: white !important; }
+            .checkbox-cell { display: none; }
+            .col-images { display: none !important; }
+            .print-preview { display: block; }
+            h1 { color: black; }
+            .data-table-container { max-height: none; overflow: visible; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div class="print-preview">
+        <h2 style="text-align:center;margin-bottom:20px;">تقرير العقارات المحددة</h2>
+        <p style="text-align:center;margin-bottom:20px;">تاريخ الطباعة: <span id="printDate"></span></p>
+    </div>
+
+    <div class="records-stats">
+        <div class="stat-card total-records">
+            <div class="stat-label">إجمالي السجلات</div>
+            <div class="stat-value" id="totalRecordsCount">0</div>
+            <div class="stat-subtext">كل السجلات في قاعدة البيانات</div>
+        </div>
+        <div class="stat-card filtered-records">
+            <div class="stat-label">السجلات المعروضة</div>
+            <div class="stat-value" id="filteredRecordsCount">0</div>
+            <div class="stat-subtext">بناءً على البحث والتصفية</div>
+        </div>
+        <div class="stat-card selected-records">
+            <div class="stat-label">السجلات المحددة</div>
+            <div class="stat-value" id="selectedRecordsCount">0</div>
+            <div class="stat-subtext">للطباعة أو الحذف الجماعي</div>
+        </div>
+        <div class="stat-card export-records">
+            <div class="stat-label">آخر تصدير</div>
+            <div class="stat-value" id="lastExportCount">0</div>
+            <div class="stat-subtext">عدد السجلات المصدرة</div>
+        </div>
+    </div>
+
+    <div class="input-fields">
+        <div class="input-group">
+            <label for="ownerName">أدخل اسم صاحب العقار</label>
+            <input type="text" id="ownerName" placeholder="اسم صاحب العقار">
+        </div>
+        <div class="input-group">
+            <label for="propertyName">أدخل إسم العقار</label>
+            <input type="text" id="propertyName" placeholder="إسم العقار">
+        </div>
+        <div class="input-group">
+            <label for="submissionNumber">أدخل رقم الإرسال</label>
+            <input type="text" id="submissionNumber" placeholder="رقم الإرسال">
+        </div>
+        <div class="input-group">
+            <label for="sendingPartyInput">الجهة المرسلة</label>
+            <select id="sendingPartyInput">
+                <option value="" disabled selected>اختر الجهة</option>
+                <option value="من الأوقاف">من الأوقاف</option>
+                <option value="الى الأوقاف">الى الأوقاف</option>
+                <option value="من أملاك الدولة">من أملاك الدولة</option>
+                <option value="الى أملاك الدولة">الى أملاك الدولة</option>
+                <option value="من الحوض">من الحوض</option>
+                <option value="الى الحوض">الى الحوض</option>
+                <option value="من التجهيز">من التجهيز</option>
+                <option value="الى التجهيز">الى التجهيز</option>
+                <option value="من المياه و الغابات">من المياه و الغابات</option>
+                <option value="الى المياه و الغابات">الى المياه و الغابات</option>
+                <option value="المديرية الاقليمية">المديرية الاقليمية</option>
+                <option value="مصلحة المياه بالمديرية الإقليمية ">مصلحة المياه بالمديرية الإقليمية</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="submissionDate">تاريخ الإرسال</label>
+            <input type="date" id="submissionDate">
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button id="addBtn" class="add-btn">إضافة</button>
+        <button id="updateBtn" class="update-btn">تحديث</button>
+        <button id="deleteSelectedBtn" class="delete-selected-btn">🗑️ حذف المحدد</button>
+        <button id="printBtn" class="print-btn">طباعة الكل</button>
+        <button id="printSelectedBtn" class="print-selected-btn">طباعة المحدد</button>
+        <button id="downloadBtn" class="download-btn">تحميل JSON</button>
+        <button id="uploadBtn" class="upload-btn">رفع ملف JSON</button>
+        <button id="imagesBtn" class="images-btn">📷 رفع صور ممسوحة</button>
+        <button id="galleryBtn" class="images-btn" style="background:#b7791f;">🖼️ معرض الصور</button>
+        <!-- NEW: Image backup/restore buttons -->
+        <button id="downloadImagesBtn" class="img-backup-btn">⬇ نسخ احتياطي للصور</button>
+        <button id="restoreImagesBtn" class="img-restore-btn">⬆ استعادة الصور</button>
+        <!-- Hidden file input for image backup restore -->
+        <input type="file" id="imageBackupFileInput" accept=".json" style="display:none;">
+        <button id="refreshBtn" class="refresh-btn">⟳ تحديث البيانات</button>
+        <button id="clearBtn" class="clear-btn">تنظيف</button>
+    </div>
+
+    <div class="file-upload-container" style="display:none;" id="fileUploadContainer">
+        <input type="file" id="jsonFileInput" accept=".json">
+        <label for="jsonFileInput" class="file-upload-label">📁 اختر ملف JSON</label>
+        <span class="file-name" id="fileName">لم يتم اختيار ملف</span>
+        <button id="processFileBtn" class="search-btn" style="display:none;padding:10px 18px;border:none;border-radius:8px;background:#4299e1;color:white;cursor:pointer;font-weight:bold;">معالجة الملف</button>
+        <button id="cancelFileBtn" class="reset-btn" style="padding:10px 18px;border:none;border-radius:8px;background:#718096;color:white;cursor:pointer;font-weight:bold;">إلغاء</button>
+    </div>
+
+    <!-- ── IMAGE UPLOAD PANEL ── -->
+    <div class="image-upload-panel" id="imageUploadPanel">
+        <div class="image-upload-panel-header">
+            <h3>📷 رفع الصور الممسوحة ضوئياً</h3>
+            <div class="panel-selected-info">
+                السجل المرتبط: <span id="linkedRecordLabel">غير مرتبط</span>
+            </div>
+        </div>
+
+        <div class="image-drop-zone" id="imageDropZone">
+            <input type="file" id="imageFileInput" accept="image/*,.pdf" multiple>
+            <div class="drop-zone-icon">🗂️</div>
+            <div class="drop-zone-label">
+                <strong>اسحب وأفلت الصور هنا</strong> أو انقر للاختيار
+            </div>
+            <div class="drop-zone-formats">JPG · PNG · TIFF · BMP · PDF · WEBP — يمكن تحديد ملفات متعددة دفعة واحدة</div>
+        </div>
+
+        <div class="image-preview-grid" id="imagePreviewGrid"></div>
+
+        <div class="image-upload-panel-actions">
+            <button class="upload-images-btn" id="saveImagesBtn" disabled>
+                💾 حفظ الصور (<span id="pendingCount">0</span>)
+            </button>
+            <button class="cancel-images-btn" id="cancelImagesBtn">إلغاء</button>
+            <span class="upload-progress-text" id="uploadProgressText"></span>
+        </div>
+    </div>
+
+    <!-- ── IMAGES GALLERY PANEL ── -->
+    <div class="images-gallery-panel" id="imagesGalleryPanel">
+        <div class="gallery-header">
+            <h3>🖼️ معرض الصور الممسوحة</h3>
+            <div class="gallery-controls">
+                <input type="text" id="gallerySearch" placeholder="بحث بالاسم أو السجل...">
+                <select id="galleryFilter">
+                    <option value="">كل الصور</option>
+                    <option value="linked">المرتبطة بسجل</option>
+                    <option value="unlinked">غير مرتبطة</option>
+                </select>
+                <button class="gallery-select-all-btn" id="gallerySelectAllBtn">تحديد الكل</button>
+                <button class="gallery-delete-selected-btn" id="galleryDeleteSelectedBtn">🗑️ حذف المحدد</button>
+                <button class="gallery-close-btn" id="galleryCloseBtn">✕ إغلاق</button>
+            </div>
+        </div>
+
+        <div class="gallery-stats-bar" id="galleryStatsBar">
+            <span>الإجمالي: <strong id="galTotalCount">0</strong></span>
+            <span>المحدد: <strong id="galSelectedCount">0</strong></span>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+            <div class="gallery-empty">
+                <div class="gallery-empty-icon">🖼️</div>
+                <div>لا توجد صور محفوظة حتى الآن</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="multi-select-controls">
+        <button id="selectAllBtn" class="select-all-btn">تحديد الكل</button>
+        <button id="clearSelectionBtn" class="clear-selection-btn">إلغاء التحديد</button>
+        <span class="selected-count">المحدد: <span id="selectedCount">0</span></span>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchQuery" placeholder="بحث...">
+        <select id="sendingPartyFilter">
+            <option value="">كل الجهات</option>
+            <option value="من الأوقاف">من الأوقاف</option>
+            <option value="الى الأوقاف">الى الأوقاف</option>
+            <option value="من أملاك الدولة">من أملاك الدولة</option>
+            <option value="الى أملاك الدولة">الى أملاك الدولة</option>
+            <option value="من الحوض">من الحوض</option>
+            <option value="الى الحوض">الى الحوض</option>
+            <option value="من التجهيز">من التجهيز</option>
+            <option value="الى التجهيز">الى التجهيز</option>
+            <option value="من المياه و الغابات">من المياه و الغابات</option>
+            <option value="الى المياه و الغابات">الى المياه و الغابات</option>
+            <option value="المديرية الاقليمية">المديرية الاقليمية</option>
+        </select>
+        <button id="searchBtn" class="search-btn">بحث</button>
+        <button id="resetFilterBtn" class="reset-btn">إعادة التعيين</button>
+    </div>
+
+    <div id="statusMessage" class="status-message"></div>
+
+    <div class="table-wrapper">
+        <div class="data-table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="checkbox-cell">
+                            <input type="checkbox" id="selectAllCheckbox" title="تحديد/إلغاء تحديد الكل">
+                        </th>
+                        <th>اسم صاحب العقار</th>
+                        <th>إسم العقار</th>
+                        <th>رقم الإرسال</th>
+                        <th>الجهة المرسلة</th>
+                        <th>تاريخ الإرسال</th>
+                        <th class="col-images">الصور</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                    <tr><td colspan="7" class="loading">جاري تحميل البيانات...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-container">
+            <div class="pagination">
+                <button id="firstPageBtn">الأول</button>
+                <button id="prevPageBtn">السابق</button>
+                <div class="pagination-info">
+                    <span>الصفحة <span id="currentPage">1</span> من <span id="totalPages">1</span></span>
+                    <span>|</span>
+                    <span>السجلات: <span class="record-count" id="pageRecordsCount">0</span></span>
+                    <span>|</span>
+                    <span>إجمالي: <span class="record-count" id="totalFilteredCount">0</span></span>
+                </div>
+                <button id="nextPageBtn">التالي</button>
+                <button id="lastPageBtn">الأخير</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── LIGHTBOX ── -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-toolbar">
+        <span class="lightbox-title" id="lightboxTitle"></span>
+        <div class="lightbox-controls">
+            <!-- Zoom Controls -->
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomOutBtn" title="تصغير">−</button>
+                <span class="zoom-level-display" id="zoomLevelDisplay">100%</span>
+                <button class="zoom-btn" id="zoomInBtn" title="تكبير">+</button>
+                <button class="zoom-reset-btn" id="zoomResetBtn" title="إعادة الحجم الأصلي">↺ إعادة</button>
+            </div>
+            <button class="lightbox-btn" id="lightboxDownloadBtn">⬇ تحميل</button>
+            <button class="lightbox-btn danger" id="lightboxDeleteBtn">🗑️ حذف</button>
+            <button class="lightbox-btn" id="lightboxCloseBtn">✕ إغلاق</button>
+        </div>
+    </div>
+    <div class="lightbox-img-container" id="lightboxImgContainer">
+        <img id="lightboxImg" src="" alt="">
+    </div>
+    <button class="lightbox-nav prev" id="lightboxPrev">›</button>
+    <button class="lightbox-nav next" id="lightboxNext">‹</button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<!-- ── PASSWORD DELETE MODAL ── -->
+<div class="pw-modal-overlay" id="pwModalOverlay">
+    <div class="pw-modal">
+        <div class="pw-modal-icon">🔐</div>
+        <h3>حذف السجلات المحددة</h3>
+        <div class="pw-modal-count">
+            <span id="pwDeleteCount">0</span>
+            <span>سجل سيتم حذفه نهائياً</span>
+        </div>
+        <div class="pw-modal-warning">
+            ⚠️ هذا الإجراء لا يمكن التراجع عنه. أدخل كلمة المرور للتأكيد.
+        </div>
+        <div>
+            <label for="pwInput">كلمة المرور</label>
+            <div class="pw-modal-input-wrap">
+                <input type="password" id="pwInput" placeholder="أدخل كلمة المرور..." autocomplete="off">
+                <button class="pw-toggle-btn" id="pwToggleBtn" type="button" title="إظهار/إخفاء">👁</button>
+            </div>
+        </div>
+        <div class="pw-error-text" id="pwErrorText"></div>
+        <div class="pw-modal-actions">
+            <button class="pw-confirm-btn" id="pwConfirmBtn">🗑️ حذف</button>
+            <button class="pw-cancel-btn" id="pwCancelBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.9.0/sql-wasm.js"></script>
+
+<script>
+    // ─── State ───────────────────────────────────────────────
+    let SQL, db;
+    let selectedRowId = null;
+    let multiSelectedIds = new Set();
+    let isDbReady = false;
+    let currentPage = 1;
+    const recordsPerPage = 10;
+    let filteredRecords = 0;
+    let totalDatabaseRecords = 0;
+    let lastExportCount = 0;
+
+    const DB_NAME = 'real_estate_db';
+    const DB_STORE_NAME = 'sqlite_db';
+    const IMG_STORE_NAME = 'property_images';
+
+    let pendingImages = [];
+    let galleryImages = [];
+    let gallerySelectedIds = new Set();
+    let lightboxImages = [];
+    let lightboxIndex = 0;
+
+    // ─── Zoom state ──────────────────────────────────────────
+    let zoomLevel = 1;
+    const ZOOM_MIN = 0.25;
+    const ZOOM_MAX = 5;
+    const ZOOM_STEP = 0.25;
+
+    // ─── Pan state ───────────────────────────────────────────
+    let panX = 0, panY = 0;
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0, dragStartPanX = 0, dragStartPanY = 0;
+    let touchStartX = 0, touchStartY = 0, touchStartPanX = 0, touchStartPanY = 0;
+
+    // ─── UI refs ─────────────────────────────────────────────
+    const ownerNameInput        = document.getElementById('ownerName');
+    const propertyNameInput     = document.getElementById('propertyName');
+    const submissionNumberInput = document.getElementById('submissionNumber');
+    const sendingPartyInput     = document.getElementById('sendingPartyInput');
+    const submissionDateInput   = document.getElementById('submissionDate');
+    const dataTableBody         = document.getElementById('dataTableBody');
+    const statusMessage         = document.getElementById('statusMessage');
+    const searchQueryInput      = document.getElementById('searchQuery');
+    const sendingPartyFilter    = document.getElementById('sendingPartyFilter');
+    const selectAllCheckbox     = document.getElementById('selectAllCheckbox');
+    const selectedCountSpan     = document.getElementById('selectedCount');
+    const fileUploadContainer   = document.getElementById('fileUploadContainer');
+    const jsonFileInput         = document.getElementById('jsonFileInput');
+    const fileNameSpan          = document.getElementById('fileName');
+    const processFileBtn        = document.getElementById('processFileBtn');
+    const cancelFileBtn         = document.getElementById('cancelFileBtn');
+
+    const totalRecordsCount     = document.getElementById('totalRecordsCount');
+    const filteredRecordsCount  = document.getElementById('filteredRecordsCount');
+    const selectedRecordsCount  = document.getElementById('selectedRecordsCount');
+    const lastExportCountEl     = document.getElementById('lastExportCount');
+    const pageRecordsCount      = document.getElementById('pageRecordsCount');
+    const totalFilteredCount    = document.getElementById('totalFilteredCount');
+
+    const imageUploadPanel      = document.getElementById('imageUploadPanel');
+    const imageDropZone         = document.getElementById('imageDropZone');
+    const imageFileInput        = document.getElementById('imageFileInput');
+    const imagePreviewGrid      = document.getElementById('imagePreviewGrid');
+    const saveImagesBtn         = document.getElementById('saveImagesBtn');
+    const cancelImagesBtn       = document.getElementById('cancelImagesBtn');
+    const pendingCountSpan      = document.getElementById('pendingCount');
+    const uploadProgressText    = document.getElementById('uploadProgressText');
+    const linkedRecordLabel     = document.getElementById('linkedRecordLabel');
+
+    const imagesGalleryPanel        = document.getElementById('imagesGalleryPanel');
+    const galleryGrid               = document.getElementById('galleryGrid');
+    const gallerySearch             = document.getElementById('gallerySearch');
+    const galleryFilter             = document.getElementById('galleryFilter');
+    const gallerySelectAllBtn       = document.getElementById('gallerySelectAllBtn');
+    const galleryDeleteSelectedBtn  = document.getElementById('galleryDeleteSelectedBtn');
+    const galleryCloseBtn           = document.getElementById('galleryCloseBtn');
+    const galTotalCount             = document.getElementById('galTotalCount');
+    const galSelectedCount          = document.getElementById('galSelectedCount');
+
+    const lightboxOverlay       = document.getElementById('lightboxOverlay');
+    const lightboxImgContainer  = document.getElementById('lightboxImgContainer');
+    const lightboxImg           = document.getElementById('lightboxImg');
+    const lightboxTitle         = document.getElementById('lightboxTitle');
+    const lightboxCounter       = document.getElementById('lightboxCounter');
+    const lightboxCloseBtn      = document.getElementById('lightboxCloseBtn');
+    const lightboxPrev          = document.getElementById('lightboxPrev');
+    const lightboxNext          = document.getElementById('lightboxNext');
+    const lightboxDownloadBtn   = document.getElementById('lightboxDownloadBtn');
+    const lightboxDeleteBtn     = document.getElementById('lightboxDeleteBtn');
+    const zoomInBtn             = document.getElementById('zoomInBtn');
+    const zoomOutBtn            = document.getElementById('zoomOutBtn');
+    const zoomResetBtn          = document.getElementById('zoomResetBtn');
+    const zoomLevelDisplay      = document.getElementById('zoomLevelDisplay');
+
+    // ─── Utilities ───────────────────────────────────────────
+    let statusTimeout = null;
+    function showStatus(msg, type = 'info') {
+        if (statusTimeout) clearTimeout(statusTimeout);
+        statusMessage.textContent = msg;
+        statusMessage.className = `status-message ${type}`;
+        statusMessage.style.display = 'block';
+        statusTimeout = setTimeout(() => {
+            statusMessage.style.display = 'none';
+        }, 5000);
+    }
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = String(text || '');
+        return d.innerHTML;
+    }
+
+    function formatFileSize(bytes) {
+        if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload  = e => resolve(e.target.result);
+            reader.onerror = () => reject(new Error('قراءة الملف فشلت'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // ─── Zoom Functions ──────────────────────────────────────
+    function applyZoom() {
+        lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+        zoomLevelDisplay.textContent = Math.round(zoomLevel * 100) + '%';
+        zoomOutBtn.disabled = zoomLevel <= ZOOM_MIN;
+        zoomInBtn.disabled  = zoomLevel >= ZOOM_MAX;
+        lightboxImgContainer.style.cursor = zoomLevel > 1 ? 'grab' : 'default';
+    }
+
+    function resetZoom() {
+        zoomLevel = 1;
+        panX = 0;
+        panY = 0;
+        applyZoom();
+    }
+
+    zoomInBtn.addEventListener('click', () => {
+        zoomLevel = Math.min(ZOOM_MAX, parseFloat((zoomLevel + ZOOM_STEP).toFixed(2)));
+        applyZoom();
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+        zoomLevel = Math.max(ZOOM_MIN, parseFloat((zoomLevel - ZOOM_STEP).toFixed(2)));
+        applyZoom();
+    });
+
+    zoomResetBtn.addEventListener('click', resetZoom);
+
+    lightboxImgContainer.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+            zoomLevel = Math.min(ZOOM_MAX, parseFloat((zoomLevel + ZOOM_STEP).toFixed(2)));
+        } else {
+            zoomLevel = Math.max(ZOOM_MIN, parseFloat((zoomLevel - ZOOM_STEP).toFixed(2)));
+        }
+        applyZoom();
+    }, { passive: false });
+
+    // ─── Pan: mouse drag ─────────────────────────────────────
+    lightboxImgContainer.addEventListener('mousedown', e => {
+        if (zoomLevel <= 1) return;
+        isDragging    = true;
+        dragStartX    = e.clientX;
+        dragStartY    = e.clientY;
+        dragStartPanX = panX;
+        dragStartPanY = panY;
+        lightboxImgContainer.style.cursor = 'grabbing';
+        lightboxImg.style.transition = 'none';
+        e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        panX = dragStartPanX + (e.clientX - dragStartX);
+        panY = dragStartPanY + (e.clientY - dragStartY);
+        lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        lightboxImg.style.transition = 'transform 0.15s ease';
+        lightboxImgContainer.style.cursor = zoomLevel > 1 ? 'grab' : 'default';
+    });
+
+    lightboxImgContainer.addEventListener('mouseleave', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        lightboxImg.style.transition = 'transform 0.15s ease';
+        lightboxImgContainer.style.cursor = zoomLevel > 1 ? 'grab' : 'default';
+    });
+
+    // ─── Pan: touch drag (single finger) ────────────────────
+    lightboxImgContainer.addEventListener('touchstart', e => {
+        if (zoomLevel <= 1 || e.touches.length !== 1) return;
+        touchStartX    = e.touches[0].clientX;
+        touchStartY    = e.touches[0].clientY;
+        touchStartPanX = panX;
+        touchStartPanY = panY;
+        lightboxImg.style.transition = 'none';
+    }, { passive: true });
+
+    lightboxImgContainer.addEventListener('touchmove', e => {
+        if (zoomLevel <= 1 || e.touches.length !== 1) return;
+        e.preventDefault();
+        panX = touchStartPanX + (e.touches[0].clientX - touchStartX);
+        panY = touchStartPanY + (e.touches[0].clientY - touchStartY);
+        lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+    }, { passive: false });
+
+    lightboxImgContainer.addEventListener('touchend', () => {
+        lightboxImg.style.transition = 'transform 0.15s ease';
+    });
+
+    // ─── IndexedDB helpers ───────────────────────────────────
+    function openIDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 2);
+            req.onupgradeneeded = e => {
+                const idb = e.target.result;
+                if (!idb.objectStoreNames.contains(DB_STORE_NAME)) {
+                    idb.createObjectStore(DB_STORE_NAME);
+                }
+                if (!idb.objectStoreNames.contains(IMG_STORE_NAME)) {
+                    const imgStore = idb.createObjectStore(IMG_STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                    imgStore.createIndex('property_id', 'property_id', { unique: false });
+                    imgStore.createIndex('upload_date', 'upload_date', { unique: false });
+                }
+            };
+            req.onsuccess = e => resolve(e.target.result);
+            req.onerror   = e => reject(e.target.error);
+        });
+    }
+
+    async function saveImage(imageRecord) {
+        const idb = await openIDB();
+        return new Promise((resolve, reject) => {
+            const tx    = idb.transaction([IMG_STORE_NAME], 'readwrite');
+            const store = tx.objectStore(IMG_STORE_NAME);
+            // Strip any existing id so autoIncrement works correctly
+            const record = { ...imageRecord };
+            delete record.id;
+            const req = store.add(record);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error);
+        });
+    }
+
+    async function getAllImages() {
+        const idb = await openIDB();
+        return new Promise((resolve, reject) => {
+            const tx    = idb.transaction([IMG_STORE_NAME], 'readonly');
+            const store = tx.objectStore(IMG_STORE_NAME);
+            const req   = store.getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error);
+        });
+    }
+
+    async function getImagesByPropertyId(propertyId) {
+        const idb = await openIDB();
+        return new Promise((resolve, reject) => {
+            const tx    = idb.transaction([IMG_STORE_NAME], 'readonly');
+            const store = tx.objectStore(IMG_STORE_NAME);
+            const idx   = store.index('property_id');
+            const req   = idx.getAll(propertyId);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error);
+        });
+    }
+
+    async function deleteImageById(id) {
+        const idb = await openIDB();
+        return new Promise((resolve, reject) => {
+            const tx    = idb.transaction([IMG_STORE_NAME], 'readwrite');
+            const store = tx.objectStore(IMG_STORE_NAME);
+            const req   = store.delete(id);
+            req.onsuccess = () => resolve();
+            req.onerror   = () => reject(req.error);
+        });
+    }
+
+    // FIX: efficient bulk-clear using IDBObjectStore.clear()
+    async function clearAllImages() {
+        const idb = await openIDB();
+        return new Promise((resolve, reject) => {
+            const tx    = idb.transaction([IMG_STORE_NAME], 'readwrite');
+            const store = tx.objectStore(IMG_STORE_NAME);
+            const req   = store.clear();
+            req.onsuccess = () => resolve();
+            req.onerror   = () => reject(req.error);
+        });
+    }
+
+    async function getImageCountByPropertyId(propertyId) {
+        const idb = await openIDB();
+        return new Promise((resolve, reject) => {
+            const tx    = idb.transaction([IMG_STORE_NAME], 'readonly');
+            const store = tx.objectStore(IMG_STORE_NAME);
+            const idx   = store.index('property_id');
+            const req   = idx.count(propertyId);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error);
+        });
+    }
+
+    // ─── SQLite helpers ──────────────────────────────────────
+    async function saveDbToIndexedDB() {
+        if (!db || !isDbReady) return;
+        try {
+            const data  = db.export();
+            const idb   = await openIDB();
+            const tx    = idb.transaction([DB_STORE_NAME], 'readwrite');
+            const store = tx.objectStore(DB_STORE_NAME);
+            await new Promise((res, rej) => {
+                const r = store.put(data, 'main_db_file');
+                r.onsuccess = res;
+                r.onerror   = () => rej(r.error);
+            });
+        } catch(e) { console.error('Error saving DB:', e); }
+    }
+
+    async function loadDbFromIndexedDB() {
+        try {
+            const idb   = await openIDB();
+            const tx    = idb.transaction([DB_STORE_NAME], 'readonly');
+            const store = tx.objectStore(DB_STORE_NAME);
+            return new Promise(resolve => {
+                const r = store.get('main_db_file');
+                r.onsuccess = e => resolve(e.target.result || null);
+                r.onerror   = () => resolve(null);
+            });
+        } catch(e) { return null; }
+    }
+
+    function getTotalDatabaseRecords() {
+        if (!db || !isDbReady) return 0;
+        try {
+            const s = db.prepare('SELECT COUNT(*) as total FROM properties;');
+            s.step();
+            const t = s.getAsObject().total;
+            s.free();
+            return t;
+        } catch(e) { return 0; }
+    }
+
+    async function initDb() {
+        try {
+            SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.9.0/${f}` });
+            const data = await loadDbFromIndexedDB();
+            db = data ? new SQL.Database(data) : new SQL.Database();
+
+            db.run(`
+                CREATE TABLE IF NOT EXISTS properties (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    owner_name TEXT NOT NULL,
+                    property_name TEXT NOT NULL,
+                    submission_number TEXT NOT NULL,
+                    sending_party TEXT NOT NULL,
+                    submission_date TEXT NOT NULL
+                );
+            `);
+
+            isDbReady = true;
+            await saveDbToIndexedDB();
+            totalDatabaseRecords = getTotalDatabaseRecords();
+            await renderTable();
+            await updateStatistics();
+            showStatus('تم تحميل قاعدة البيانات بنجاح.', 'success');
+            startAutomaticBackup();
+        } catch(err) {
+            showStatus('فشل في تهيئة قاعدة البيانات: ' + err.message, 'error');
+            dataTableBody.innerHTML = '<tr><td colspan="7" style="color:#e53e3e;">خطأ في تحميل قاعدة البيانات</td></tr>';
+        }
+    }
+
+    // ─── Statistics ──────────────────────────────────────────
+    async function updateStatistics() {
+        totalDatabaseRecords = getTotalDatabaseRecords();
+        totalRecordsCount.textContent    = totalDatabaseRecords;
+        filteredRecordsCount.textContent = filteredRecords;
+        selectedRecordsCount.textContent = multiSelectedIds.size;
+        lastExportCountEl.textContent    = lastExportCount;
+        selectedCountSpan.textContent    = multiSelectedIds.size;
+
+        const start = filteredRecords > 0 ? Math.min((currentPage - 1) * recordsPerPage + 1, filteredRecords) : 0;
+        const end   = Math.min(currentPage * recordsPerPage, filteredRecords);
+        pageRecordsCount.textContent   = filteredRecords > 0 ? `${start}-${end}` : '0';
+        totalFilteredCount.textContent = filteredRecords;
+    }
+
+    // ─── Render Table ────────────────────────────────────────
+    async function renderTable(searchQuery = '', filterValue = '') {
+        if (!db || !isDbReady) {
+            dataTableBody.innerHTML = '<tr><td colspan="7" class="loading">جاري تحميل البيانات...</td></tr>';
+            return;
+        }
+
+        dataTableBody.innerHTML = '';
+        const conditions = [];
+        const params     = [];
+
+        if (searchQuery) {
+            const p = `%${searchQuery}%`;
+            conditions.push('(owner_name LIKE ? OR property_name LIKE ? OR submission_number LIKE ? OR submission_date LIKE ?)');
+            params.push(p, p, p, p);
+        }
+        if (filterValue) {
+            conditions.push('sending_party = ?');
+            params.push(filterValue);
+        }
+
+        const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+        try {
+            const cntStmt = db.prepare(`SELECT COUNT(*) as total FROM properties ${where}`, params);
+            cntStmt.step();
+            filteredRecords = cntStmt.getAsObject().total;
+            cntStmt.free();
+
+            totalDatabaseRecords = getTotalDatabaseRecords();
+            const totalPages = Math.ceil(filteredRecords / recordsPerPage) || 1;
+            // Clamp currentPage to valid range
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            document.getElementById('totalPages').textContent  = totalPages;
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('firstPageBtn').disabled = currentPage === 1;
+            document.getElementById('prevPageBtn').disabled  = currentPage === 1;
+            document.getElementById('nextPageBtn').disabled  = currentPage === totalPages || totalPages === 0;
+            document.getElementById('lastPageBtn').disabled  = currentPage === totalPages || totalPages === 0;
+
+            const offset     = (currentPage - 1) * recordsPerPage;
+            const dataParams = [...params, recordsPerPage, offset];
+            const stmt = db.prepare(
+                `SELECT id, owner_name, property_name, submission_number, sending_party, submission_date
+                 FROM properties ${where} ORDER BY id DESC LIMIT ? OFFSET ?;`,
+                dataParams
+            );
+
+            const rows = [];
+            while (stmt.step()) rows.push(stmt.getAsObject());
+            stmt.free();
+
+            if (rows.length === 0) {
+                dataTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#a0aec0;">لا توجد بيانات تطابق معايير البحث</td></tr>';
+            } else {
+                const trs = await Promise.all(rows.map(row => buildTableRow(row)));
+                trs.forEach(tr => dataTableBody.appendChild(tr));
+            }
+
+            updateSelectAllCheckbox();
+            await updateStatistics();
+        } catch(e) {
+            showStatus('خطأ في عرض البيانات: ' + e.message, 'error');
+            dataTableBody.innerHTML = '<tr><td colspan="7" style="color:#e53e3e;">خطأ في عرض البيانات</td></tr>';
+        }
+    }
+
+    async function buildTableRow(row) {
+        const tr = document.createElement('tr');
+        tr.dataset.id = row.id;
+
+        const isMultiSelected = multiSelectedIds.has(row.id);
+        const isSelected      = selectedRowId === row.id;
+
+        let imgCount = 0;
+        try { imgCount = await getImageCountByPropertyId(row.id); } catch(e) {}
+
+        const imgBadge = imgCount > 0
+            ? `<span class="img-badge" title="عرض ${imgCount} صورة" onclick="openGalleryForRecord(${row.id}, event)">📷 ${imgCount}</span>`
+            : '<span style="color:#4a5568;font-size:0.8rem;">—</span>';
+
+        tr.innerHTML = `
+            <td class="checkbox-cell">
+                <input type="checkbox" ${isMultiSelected ? 'checked' : ''} onchange="handleRowCheckboxChange(this, ${row.id})">
+            </td>
+            <td>${escapeHtml(row.owner_name)}</td>
+            <td>${escapeHtml(row.property_name)}</td>
+            <td>${escapeHtml(row.submission_number)}</td>
+            <td>${escapeHtml(row.sending_party)}</td>
+            <td>${escapeHtml(row.submission_date)}</td>
+            <td class="col-images" style="text-align:center;">${imgBadge}</td>
+        `;
+
+        if (isSelected)      tr.classList.add('selected');
+        if (isMultiSelected) tr.classList.add('multi-selected');
+
+        tr.addEventListener('click', e => {
+            if (e.target.type !== 'checkbox' && !e.target.classList.contains('img-badge')) {
+                selectRow(tr);
+            }
+        });
+
+        return tr;
+    }
+
+    function handleRowCheckboxChange(checkbox, rowId) {
+        if (checkbox.checked) {
+            multiSelectedIds.add(rowId);
+            checkbox.closest('tr').classList.add('multi-selected');
+        } else {
+            multiSelectedIds.delete(rowId);
+            checkbox.closest('tr').classList.remove('multi-selected');
+        }
+        updateStatistics();
+        updateSelectAllCheckbox();
+    }
+
+    function updateSelectAllCheckbox() {
+        const all     = document.querySelectorAll('.data-table tbody input[type="checkbox"]');
+        const checked = document.querySelectorAll('.data-table tbody input[type="checkbox"]:checked').length;
+        if (all.length === 0 || checked === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (checked === all.length) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = true;
+        } else {
+            selectAllCheckbox.indeterminate = true;
+        }
+    }
+
+    function selectRow(row) {
+        document.querySelectorAll('.data-table tbody tr.selected').forEach(r => r.classList.remove('selected'));
+        row.classList.add('selected');
+        selectedRowId = parseInt(row.dataset.id);
+        const cells = row.querySelectorAll('td');
+        ownerNameInput.value        = cells[1].textContent.trim();
+        propertyNameInput.value     = cells[2].textContent.trim();
+        submissionNumberInput.value = cells[3].textContent.trim();
+        sendingPartyInput.value     = cells[4].textContent.trim();
+        submissionDateInput.value   = cells[5].textContent.trim();
+        updateLinkedRecordLabel();
+    }
+
+    function updateLinkedRecordLabel() {
+        if (selectedRowId) {
+            const selectedRow = document.querySelector(`.data-table tbody tr[data-id="${selectedRowId}"]`);
+            if (selectedRow) {
+                const cells = selectedRow.querySelectorAll('td');
+                linkedRecordLabel.textContent = cells[2].textContent.trim() + ' — ' + cells[1].textContent.trim();
+                return;
+            }
+        }
+        linkedRecordLabel.textContent = 'غير مرتبط';
+    }
+
+    function clearInputs() {
+        ownerNameInput.value        = '';
+        propertyNameInput.value     = '';
+        submissionNumberInput.value = '';
+        sendingPartyInput.value     = '';
+        submissionDateInput.value   = '';
+        selectedRowId = null;
+        document.querySelectorAll('.data-table tbody tr.selected').forEach(r => r.classList.remove('selected'));
+        renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+    }
+
+    function clearFilters() {
+        searchQueryInput.value   = '';
+        sendingPartyFilter.value = '';
+        currentPage = 1;
+        renderTable();
+        showStatus('تم إعادة تعيين جميع عوامل التصفية', 'success');
+    }
+
+    function clearSelection() {
+        multiSelectedIds.clear();
+        document.querySelectorAll('.data-table tbody input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+        document.querySelectorAll('.data-table tbody tr.multi-selected').forEach(tr => tr.classList.remove('multi-selected'));
+        updateStatistics();
+        updateSelectAllCheckbox();
+    }
+
+    function validateInputs() {
+        const fields = [
+            { input: ownerNameInput,        name: 'اسم صاحب العقار' },
+            { input: propertyNameInput,     name: 'اسم العقار' },
+            { input: submissionNumberInput, name: 'رقم الإرسال' },
+            { input: sendingPartyInput,     name: 'الجهة المرسلة' },
+            { input: submissionDateInput,   name: 'تاريخ الإرسال' }
+        ];
+        for (const f of fields) {
+            if (!f.input.value.trim()) {
+                showStatus(`الرجاء تعبئة حقل ${f.name}.`, 'error');
+                f.input.focus();
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ─── IMAGE UPLOAD PANEL ──────────────────────────────────
+    function openImageUploadPanel() {
+        imageUploadPanel.classList.add('visible');
+        updateLinkedRecordLabel();
+        pendingImages = [];
+        imagePreviewGrid.innerHTML = '';
+        updatePendingCount();
+    }
+
+    function closeImageUploadPanel() {
+        imageUploadPanel.classList.remove('visible');
+        pendingImages = [];
+        imagePreviewGrid.innerHTML = '';
+        imageFileInput.value = '';
+        uploadProgressText.textContent = '';
+        updatePendingCount();
+    }
+
+    function updatePendingCount() {
+        pendingCountSpan.textContent = pendingImages.length;
+        saveImagesBtn.disabled = pendingImages.length === 0;
+    }
+
+    async function addFilesToPending(files) {
+        const allowed = ['image/jpeg','image/png','image/gif','image/webp','image/tiff','image/bmp','application/pdf'];
+        let added = 0;
+        for (const file of Array.from(files)) {
+            if (!allowed.includes(file.type) && !file.name.toLowerCase().endsWith('.pdf')) {
+                showStatus(`الملف "${file.name}" غير مدعوم.`, 'error');
+                continue;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                showStatus(`الملف "${file.name}" يتجاوز 20 MB.`, 'error');
+                continue;
+            }
+            try {
+                const dataUrl = await fileToDataUrl(file);
+                pendingImages.push({ file, dataUrl, name: file.name });
+                addPreviewItem(pendingImages.length - 1);
+                added++;
+            } catch(e) {
+                showStatus(`خطأ في قراءة ${file.name}`, 'error');
+            }
+        }
+        updatePendingCount();
+        if (added > 0) showStatus(`تمت إضافة ${added} ملف للمعاينة.`, 'success');
+    }
+
+    function addPreviewItem(index) {
+        const item  = pendingImages[index];
+        const div   = document.createElement('div');
+        div.className = 'image-preview-item';
+        div.dataset.index = index;
+
+        const isPdf = item.file.type === 'application/pdf';
+        const imgHtml = isPdf
+            ? `<div style="height:100px;display:flex;align-items:center;justify-content:center;font-size:2rem;background:#2d3748;">📄</div>`
+            : `<img src="${item.dataUrl}" alt="${escapeHtml(item.name)}">`;
+
+        div.innerHTML = `
+            ${imgHtml}
+            <div class="image-preview-info" title="${escapeHtml(item.name)}">
+                ${escapeHtml(item.name)} <span style="color:#718096;">(${formatFileSize(item.file.size)})</span>
+            </div>
+            <button class="image-preview-remove" onclick="removePendingImage(${index}, this)" title="إزالة">✕</button>
+        `;
+
+        if (!isPdf) {
+            div.addEventListener('click', e => {
+                if (!e.target.classList.contains('image-preview-remove')) {
+                    openLightboxFromPending([item], 0);
+                }
+            });
+        }
+
+        imagePreviewGrid.appendChild(div);
+    }
+
+    function removePendingImage(index, btn) {
+        pendingImages.splice(index, 1);
+        btn.closest('.image-preview-item').remove();
+        // Re-index remaining items
+        document.querySelectorAll('.image-preview-item').forEach((el, i) => {
+            el.dataset.index = i;
+            const removeBtn = el.querySelector('.image-preview-remove');
+            if (removeBtn) removeBtn.setAttribute('onclick', `removePendingImage(${i}, this)`);
+        });
+        updatePendingCount();
+    }
+
+    async function saveAllPendingImages() {
+        if (pendingImages.length === 0) return;
+        saveImagesBtn.disabled = true;
+        let saved = 0;
+        for (let i = 0; i < pendingImages.length; i++) {
+            const item = pendingImages[i];
+            uploadProgressText.textContent = `جاري الحفظ... ${i + 1}/${pendingImages.length}`;
+            try {
+                await saveImage({
+                    property_id: selectedRowId || null,
+                    file_name:   item.name,
+                    file_type:   item.file.type,
+                    file_size:   item.file.size,
+                    data_url:    item.dataUrl,
+                    upload_date: new Date().toISOString()
+                });
+                saved++;
+            } catch(e) { console.error('Save image error:', e); }
+        }
+        uploadProgressText.textContent = '';
+        closeImageUploadPanel();
+        await updateStatistics();
+        await renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+        showStatus(`تم حفظ ${saved} صورة بنجاح.${selectedRowId ? ` مرتبطة بالسجل #${selectedRowId}` : ''}`, 'success');
+    }
+
+    imageDropZone.addEventListener('dragover',  e => { e.preventDefault(); imageDropZone.classList.add('drag-active'); });
+    imageDropZone.addEventListener('dragleave', ()  => imageDropZone.classList.remove('drag-active'));
+    imageDropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        imageDropZone.classList.remove('drag-active');
+        addFilesToPending(e.dataTransfer.files);
+    });
+    imageFileInput.addEventListener('change', e => {
+        addFilesToPending(e.target.files);
+        e.target.value = ''; // allow re-selecting same files
+    });
+    imageUploadPanel.addEventListener('dragover',  e => { e.preventDefault(); imageUploadPanel.classList.add('drag-over'); });
+    imageUploadPanel.addEventListener('dragleave', ()  => imageUploadPanel.classList.remove('drag-over'));
+    imageUploadPanel.addEventListener('drop',      e => { e.preventDefault(); imageUploadPanel.classList.remove('drag-over'); });
+
+    // ─── IMAGE BACKUP ─────────────────────────────────────────
+    async function downloadImagesBackup() {
+        try {
+            const images = await getAllImages();
+            if (images.length === 0) {
+                showStatus('لا توجد صور لتحميلها كنسخة احتياطية.', 'error');
+                return;
+            }
+            showStatus(`جاري تحضير ${images.length} صورة...`, 'info');
+            const exportData = {
+                export_date:  new Date().toISOString(),
+                total_images: images.length,
+                images: images.map(img => ({
+                    property_id: img.property_id,
+                    file_name:   img.file_name,
+                    file_type:   img.file_type,
+                    file_size:   img.file_size,
+                    data_url:    img.data_url,
+                    upload_date: img.upload_date
+                }))
+            };
+            const blob = new Blob([JSON.stringify(exportData)], { type: 'application/json' });
+            const url  = URL.createObjectURL(blob);
+            const a    = document.createElement('a');
+            a.href     = url;
+            a.download = `images_backup_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showStatus(`✅ تم تحميل نسخة احتياطية من ${images.length} صورة بنجاح.`, 'success');
+        } catch(e) {
+            showStatus('خطأ في تحميل نسخة احتياطية الصور: ' + e.message, 'error');
+        }
+    }
+
+    async function restoreImagesFromBackup(file) {
+        try {
+            showStatus('جاري قراءة ملف النسخة الاحتياطية...', 'info');
+            const text = await file.text();
+            const data = JSON.parse(text);
+
+            if (!data.images || !Array.isArray(data.images)) {
+                showStatus('بنية ملف النسخة الاحتياطية للصور غير صالحة.', 'error');
+                return;
+            }
+            const count = data.images.length;
+            if (count === 0) {
+                showStatus('ملف النسخة الاحتياطية لا يحتوي على صور.', 'error');
+                return;
+            }
+
+            showUploadModal([
+                {
+                    value: 'add',
+                    title: 'إضافة الصور فقط',
+                    description: `إضافة ${count} صورة جديدة دون حذف الصور الموجودة حالياً`
+                },
+                {
+                    value: 'replace',
+                    title: 'استبدال جميع الصور',
+                    description: `حذف جميع الصور الحالية واستعادة ${count} صورة من النسخة الاحتياطية`
+                }
+            ], async mode => {
+                if (mode === 'replace') {
+                    showStatus('جاري حذف الصور الحالية...', 'info');
+                    await clearAllImages();
+                }
+
+                let imported = 0, failed = 0;
+                for (let i = 0; i < data.images.length; i++) {
+                    const img = data.images[i];
+                    if (i % 10 === 0) {
+                        showStatus(`جاري الاستعادة... ${i + 1}/${data.images.length}`, 'info');
+                        // Yield to keep the UI responsive
+                        await new Promise(r => setTimeout(r, 0));
+                    }
+                    try {
+                        await saveImage({
+                            property_id: img.property_id !== undefined ? img.property_id : null,
+                            file_name:   img.file_name   || 'image',
+                            file_type:   img.file_type   || 'image/jpeg',
+                            file_size:   img.file_size   || 0,
+                            data_url:    img.data_url    || '',
+                            upload_date: img.upload_date || new Date().toISOString()
+                        });
+                        imported++;
+                    } catch(e) {
+                        console.error('Error restoring image:', e);
+                        failed++;
+                    }
+                }
+
+                await updateStatistics();
+                await renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+                showStatus(
+                    `✅ تم استعادة ${imported} صورة بنجاح.${failed ? ` فشل في استعادة ${failed} صورة.` : ''}`,
+                    failed > 0 ? 'error' : 'success'
+                );
+            });
+        } catch(e) {
+            showStatus('خطأ في قراءة ملف النسخة الاحتياطية: ' + e.message, 'error');
+        }
+    }
+
+    // ─── GALLERY ─────────────────────────────────────────────
+    async function openGallery(filterPropertyId = null) {
+        imagesGalleryPanel.classList.add('visible');
+        gallerySelectedIds.clear();
+        await loadGallery(filterPropertyId);
+    }
+
+    async function openGalleryForRecord(propertyId, event) {
+        event.stopPropagation();
+        galleryFilter.value = 'linked';
+        await openGallery(propertyId);
+        imagesGalleryPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadGallery(filterPropertyId = null) {
+        try { galleryImages = await getAllImages(); } catch(e) { galleryImages = []; }
+
+        let images = galleryImages;
+        const search = gallerySearch.value.trim().toLowerCase();
+        const filter = galleryFilter.value;
+
+        if (filterPropertyId !== null) {
+            images = images.filter(img => img.property_id === filterPropertyId);
+        } else {
+            if (filter === 'linked')   images = images.filter(img => img.property_id !== null);
+            if (filter === 'unlinked') images = images.filter(img => img.property_id === null);
+        }
+
+        if (search) {
+            images = images.filter(img =>
+                (img.file_name || '').toLowerCase().includes(search) ||
+                (img.property_id !== null && String(img.property_id).includes(search))
+            );
+        }
+
+        galTotalCount.textContent    = images.length;
+        galSelectedCount.textContent = gallerySelectedIds.size;
+
+        if (images.length === 0) {
+            galleryGrid.innerHTML = `
+                <div class="gallery-empty" style="grid-column:1/-1;">
+                    <div class="gallery-empty-icon">🖼️</div>
+                    <div>لا توجد صور تطابق معايير البحث</div>
+                </div>`;
+            return;
+        }
+
+        galleryGrid.innerHTML = '';
+
+        // Build property name map from SQLite
+        const propNames = {};
+        if (db && isDbReady) {
+            try {
+                const s = db.prepare('SELECT id, property_name, owner_name FROM properties;');
+                while (s.step()) {
+                    const r = s.getAsObject();
+                    propNames[r.id] = `${r.property_name} — ${r.owner_name}`;
+                }
+                s.free();
+            } catch(e) {}
+        }
+
+        images.forEach(img => {
+            const isPdf = img.file_type === 'application/pdf';
+            const div   = document.createElement('div');
+            div.className  = 'gallery-item';
+            div.dataset.id = img.id;
+            if (gallerySelectedIds.has(img.id)) div.classList.add('gallery-selected');
+
+            const imgHtml = isPdf
+                ? `<div style="height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#1a202c;">📄</div>`
+                : `<img src="${img.data_url}" alt="${escapeHtml(img.file_name)}" loading="lazy">`;
+
+            const badge = img.property_id && propNames[img.property_id]
+                ? `<div class="gallery-item-badge" title="${escapeHtml(propNames[img.property_id])}">${escapeHtml(propNames[img.property_id])}</div>`
+                : '';
+
+            div.innerHTML = `
+                <input type="checkbox" class="gallery-item-checkbox" ${gallerySelectedIds.has(img.id) ? 'checked' : ''}
+                       onchange="toggleGallerySelection(${img.id}, this)">
+                ${imgHtml}
+                <div class="gallery-item-info">
+                    <div class="gallery-item-name" title="${escapeHtml(img.file_name)}">${escapeHtml(img.file_name)}</div>
+                    <div class="gallery-item-meta">
+                        ${formatFileSize(img.file_size)} · ${new Date(img.upload_date).toLocaleDateString('ar-MA')}
+                    </div>
+                    ${badge}
+                </div>
+            `;
+
+            if (!isPdf) {
+                div.addEventListener('click', e => {
+                    if (e.target.type !== 'checkbox') {
+                        const idx = images.indexOf(img);
+                        openLightboxFromImages(images, idx);
+                    }
+                });
+            }
+
+            galleryGrid.appendChild(div);
+        });
+    }
+
+    function toggleGallerySelection(id, checkbox) {
+        if (checkbox.checked) {
+            gallerySelectedIds.add(id);
+            checkbox.closest('.gallery-item').classList.add('gallery-selected');
+        } else {
+            gallerySelectedIds.delete(id);
+            checkbox.closest('.gallery-item').classList.remove('gallery-selected');
+        }
+        galSelectedCount.textContent = gallerySelectedIds.size;
+    }
+
+    async function deleteSelectedGalleryImages() {
+        if (gallerySelectedIds.size === 0) {
+            showStatus('الرجاء تحديد صور للحذف.', 'error');
+            return;
+        }
+        createModal(`هل تريد حذف ${gallerySelectedIds.size} صورة؟`, async () => {
+            for (const id of gallerySelectedIds) {
+                try { await deleteImageById(id); } catch(e) {}
+            }
+            gallerySelectedIds.clear();
+            await loadGallery();
+            await updateStatistics();
+            await renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+            showStatus('تم حذف الصور المحددة.', 'success');
+        });
+    }
+
+    // ─── LIGHTBOX ────────────────────────────────────────────
+    // FIX: split pending-image lightbox from saved-image lightbox so id is handled correctly
+    function openLightboxFromPending(items, startIndex) {
+        lightboxImages = items.map(item => ({ name: item.name, dataUrl: item.dataUrl, id: null }));
+        lightboxIndex  = startIndex;
+        resetZoom();
+        renderLightbox();
+        lightboxOverlay.classList.add('open');
+    }
+
+    function openLightboxFromImages(images, startIndex) {
+        lightboxImages = images.map(img => ({ name: img.file_name, dataUrl: img.data_url, id: img.id }));
+        lightboxIndex  = startIndex;
+        resetZoom();
+        renderLightbox();
+        lightboxOverlay.classList.add('open');
+    }
+
+    function renderLightbox() {
+        const img = lightboxImages[lightboxIndex];
+        if (!img) return;
+        lightboxImg.src = img.dataUrl || '';
+        lightboxTitle.textContent   = img.name || '';
+        lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+        lightboxPrev.style.display  = lightboxImages.length > 1 ? 'flex' : 'none';
+        lightboxNext.style.display  = lightboxImages.length > 1 ? 'flex' : 'none';
+        lightboxDeleteBtn.style.display = img.id !== null ? 'block' : 'none';
+        resetZoom();
+    }
+
+    lightboxCloseBtn.addEventListener('click', () => lightboxOverlay.classList.remove('open'));
+    lightboxOverlay.addEventListener('click', e => {
+        if (e.target === lightboxOverlay) lightboxOverlay.classList.remove('open');
+    });
+
+    lightboxPrev.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+        renderLightbox();
+    });
+
+    lightboxNext.addEventListener('click', () => {
+        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+        renderLightbox();
+    });
+
+    document.addEventListener('keydown', e => {
+        if (!lightboxOverlay.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft')  { lightboxIndex = (lightboxIndex + 1) % lightboxImages.length; renderLightbox(); }
+        if (e.key === 'ArrowRight') { lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length; renderLightbox(); }
+        if (e.key === 'Escape') lightboxOverlay.classList.remove('open');
+        if (e.key === '+' || e.key === '=') { zoomLevel = Math.min(ZOOM_MAX, parseFloat((zoomLevel + ZOOM_STEP).toFixed(2))); applyZoom(); }
+        if (e.key === '-') { zoomLevel = Math.max(ZOOM_MIN, parseFloat((zoomLevel - ZOOM_STEP).toFixed(2))); applyZoom(); }
+        if (e.key === '0') resetZoom();
+    });
+
+    lightboxDownloadBtn.addEventListener('click', () => {
+        const img = lightboxImages[lightboxIndex];
+        if (!img) return;
+        const a    = document.createElement('a');
+        a.href     = img.dataUrl;
+        a.download = img.name;
+        a.click();
+    });
+
+    lightboxDeleteBtn.addEventListener('click', async () => {
+        const img = lightboxImages[lightboxIndex];
+        if (!img || img.id === null) return;
+        createModal('هل تريد حذف هذه الصورة؟', async () => {
+            await deleteImageById(img.id);
+            lightboxImages.splice(lightboxIndex, 1);
+            if (lightboxImages.length === 0) {
+                lightboxOverlay.classList.remove('open');
+            } else {
+                lightboxIndex = Math.min(lightboxIndex, lightboxImages.length - 1);
+                renderLightbox();
+            }
+            await updateStatistics();
+            await renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+            await loadGallery();
+            showStatus('تم حذف الصورة.', 'success');
+        });
+    });
+
+    // ─── Modals ──────────────────────────────────────────────
+    function createModal(message, onConfirm, onCancel) {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `<p>${escapeHtml(message)}</p><button class="confirm-yes">نعم</button><button class="confirm-no">لا</button>`;
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+        modal.querySelector('.confirm-yes').onclick = () => { document.body.removeChild(overlay); onConfirm(); };
+        modal.querySelector('.confirm-no').onclick  = () => { document.body.removeChild(overlay); if (onCancel) onCancel(); };
+    }
+
+    function showUploadModal(options, onSelect) {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <h3>اختر طريقة الاستيراد</h3>
+            <div class="modal-options">
+                ${options.map(o => `<div class="modal-option" data-value="${escapeHtml(o.value)}">
+                    <strong>${escapeHtml(o.title)}</strong>
+                    <p style="margin:5px 0 0;font-size:0.9rem;">${escapeHtml(o.description)}</p>
+                </div>`).join('')}
+            </div>
+            <button class="confirm-yes" id="confirmImportBtn">متابعة</button>
+            <button class="confirm-cancel">إلغاء</button>`;
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        let selectedOpt = options[0].value;
+        const optEls = modal.querySelectorAll('.modal-option');
+        optEls.forEach(el => el.addEventListener('click', () => {
+            optEls.forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedOpt = el.dataset.value;
+        }));
+        optEls[0].classList.add('selected');
+
+        modal.querySelector('#confirmImportBtn').addEventListener('click', () => { document.body.removeChild(overlay); onSelect(selectedOpt); });
+        modal.querySelector('.confirm-cancel').addEventListener('click',  () => document.body.removeChild(overlay));
+    }
+
+    // ─── CRUD ─────────────────────────────────────────────────
+    document.getElementById('addBtn').addEventListener('click', async () => {
+        if (!isDbReady) return showStatus('قاعدة البيانات غير جاهزة.', 'error');
+        if (!validateInputs()) return;
+        db.run(
+            `INSERT INTO properties (owner_name,property_name,submission_number,sending_party,submission_date) VALUES (?,?,?,?,?);`,
+            [ownerNameInput.value.trim(), propertyNameInput.value.trim(), submissionNumberInput.value.trim(), sendingPartyInput.value, submissionDateInput.value]
+        );
+        await saveDbToIndexedDB();
+        clearInputs();
+        showStatus('تمت إضافة العقار بنجاح.', 'success');
+    });
+
+    document.getElementById('updateBtn').addEventListener('click', async () => {
+        if (!isDbReady) return showStatus('قاعدة البيانات غير جاهزة.', 'error');
+        if (selectedRowId === null) return showStatus('الرجاء تحديد صف للتحديث.', 'error');
+        if (!validateInputs()) return;
+        db.run(
+            `UPDATE properties SET owner_name=?,property_name=?,submission_number=?,sending_party=?,submission_date=? WHERE id=?;`,
+            [ownerNameInput.value.trim(), propertyNameInput.value.trim(), submissionNumberInput.value.trim(), sendingPartyInput.value, submissionDateInput.value, selectedRowId]
+        );
+        await saveDbToIndexedDB();
+        clearInputs();
+        showStatus('تم تحديث العقار بنجاح.', 'success');
+    });
+
+    document.getElementById('imagesBtn').addEventListener('click', () => {
+        imagesGalleryPanel.classList.remove('visible');
+        openImageUploadPanel();
+        imageUploadPanel.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('galleryBtn').addEventListener('click', async () => {
+        imageUploadPanel.classList.remove('visible');
+        await openGallery();
+        imagesGalleryPanel.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // NEW: Image backup buttons
+    document.getElementById('downloadImagesBtn').addEventListener('click', downloadImagesBackup);
+    document.getElementById('restoreImagesBtn').addEventListener('click', () => {
+        document.getElementById('imageBackupFileInput').click();
+    });
+    document.getElementById('imageBackupFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) {
+            restoreImagesFromBackup(file);
+        }
+        e.target.value = ''; // reset so same file can be re-selected
+    });
+
+    saveImagesBtn.addEventListener('click', saveAllPendingImages);
+    cancelImagesBtn.addEventListener('click', closeImageUploadPanel);
+
+    galleryCloseBtn.addEventListener('click', () => imagesGalleryPanel.classList.remove('visible'));
+    gallerySelectAllBtn.addEventListener('click', () => {
+        document.querySelectorAll('.gallery-item-checkbox').forEach(cb => {
+            const id = parseInt(cb.closest('.gallery-item').dataset.id);
+            if (!isNaN(id)) {
+                cb.checked = true;
+                gallerySelectedIds.add(id);
+                cb.closest('.gallery-item').classList.add('gallery-selected');
+            }
+        });
+        galSelectedCount.textContent = gallerySelectedIds.size;
+    });
+    galleryDeleteSelectedBtn.addEventListener('click', deleteSelectedGalleryImages);
+    gallerySearch.addEventListener('input', () => loadGallery());
+    galleryFilter.addEventListener('change', () => loadGallery());
+
+    // ─── JSON Upload/Download ─────────────────────────────────
+    function downloadDataAsJSON() {
+        if (!db || !isDbReady) return showStatus('قاعدة البيانات غير جاهزة.', 'error');
+        const stmt = db.prepare('SELECT * FROM properties ORDER BY id ASC;');
+        const data = [];
+        while (stmt.step()) data.push(stmt.getAsObject());
+        stmt.free();
+        const exportData = { export_date: new Date().toISOString(), total_records: data.length, data };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement('a');
+        a.href     = url;
+        a.download = `visa_export_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        lastExportCount = data.length;
+        updateStatistics();
+        showStatus(`تم تحميل ${data.length} سجل.`, 'success');
+    }
+
+    async function processUploadedFile(file, importMode) {
+        try {
+            const jsonData = JSON.parse(await file.text());
+            if (!jsonData.data || !Array.isArray(jsonData.data)) return showStatus('بنية الملف غير صالحة.', 'error');
+            const records = jsonData.data;
+            if (!records.length) return showStatus('الملف لا يحتوي على بيانات.', 'error');
+            createModal(`هل تريد ${importMode === 'replace' ? 'استبدال' : 'إضافة'} ${records.length} سجل؟`, async () => {
+                if (importMode === 'replace') db.run('DELETE FROM properties;');
+                let imported = 0, skipped = 0;
+                for (const r of records) {
+                    try {
+                        if (importMode === 'add') {
+                            const s = db.prepare('SELECT COUNT(*) as c FROM properties WHERE submission_number=?', [r.submission_number || '']);
+                            s.step();
+                            const exists = s.getAsObject().c > 0;
+                            s.free();
+                            if (exists) { skipped++; continue; }
+                        }
+                        db.run(
+                            `INSERT INTO properties (owner_name,property_name,submission_number,sending_party,submission_date) VALUES (?,?,?,?,?);`,
+                            [r.owner_name||'', r.property_name||'', r.submission_number||'', r.sending_party||'', r.submission_date||'']
+                        );
+                        imported++;
+                    } catch(e) { skipped++; }
+                }
+                await saveDbToIndexedDB();
+                currentPage = 1;
+                await renderTable();
+                await updateStatistics();
+                showStatus(`تم استيراد ${imported} سجل.${skipped ? ` تخطي ${skipped}.` : ''}`, 'success');
+            });
+        } catch(e) { showStatus('خطأ في قراءة الملف: ' + e.message, 'error'); }
+    }
+
+    function showFileUploadUI() {
+        fileUploadContainer.style.display = 'flex';
+        document.getElementById('uploadBtn').style.display = 'none';
+    }
+    function hideFileUploadUI() {
+        fileUploadContainer.style.display = 'none';
+        document.getElementById('uploadBtn').style.display = 'block';
+        jsonFileInput.value = '';
+        fileNameSpan.textContent = 'لم يتم اختيار ملف';
+        processFileBtn.style.display = 'none';
+    }
+
+    // FIX: auto-backup now only persists to IndexedDB silently, no unwanted file downloads
+    function startAutomaticBackup() {
+        setInterval(async () => {
+            if (isDbReady) {
+                await saveDbToIndexedDB();
+                // Silent save – no showStatus to avoid interrupting the user
+            }
+        }, 6 * 60 * 60 * 1000);
+    }
+
+    // ─── Print ───────────────────────────────────────────────
+    function printSelectedRecords() {
+        if (multiSelectedIds.size === 0) return showStatus('الرجاء تحديد سجلات للطباعة.', 'error');
+        document.querySelectorAll('.data-table tbody tr').forEach(row => {
+            const id = parseInt(row.dataset.id);
+            if (!isNaN(id) && !multiSelectedIds.has(id)) row.style.display = 'none';
+        });
+        document.getElementById('printDate').textContent = new Date().toLocaleDateString('ar-MA');
+        window.print();
+        setTimeout(() => document.querySelectorAll('.data-table tbody tr').forEach(r => r.style.display = ''), 1000);
+        showStatus(`تمت طباعة ${multiSelectedIds.size} سجل.`, 'success');
+    }
+
+    // ─── Misc buttons ─────────────────────────────────────────
+    document.getElementById('downloadBtn').addEventListener('click', downloadDataAsJSON);
+    document.getElementById('uploadBtn').addEventListener('click', showFileUploadUI);
+    document.getElementById('clearBtn').addEventListener('click', clearInputs);
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+        currentPage = 1;
+        clearSelection();
+        selectedRowId = null;
+        await renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+        await updateStatistics();
+        showStatus('تم تحديث البيانات.', 'success');
+    });
+    document.getElementById('searchBtn').addEventListener('click', () => {
+        currentPage = 1;
+        renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+    });
+    document.getElementById('resetFilterBtn').addEventListener('click', clearFilters);
+    document.getElementById('printBtn').addEventListener('click', () => {
+        document.getElementById('printDate').textContent = new Date().toLocaleDateString('ar-MA');
+        window.print();
+    });
+    document.getElementById('printSelectedBtn').addEventListener('click', printSelectedRecords);
+
+    searchQueryInput.addEventListener('keypress', e => {
+        if (e.key === 'Enter') { currentPage = 1; renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value); }
+    });
+    sendingPartyFilter.addEventListener('change', () => {
+        currentPage = 1;
+        renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+    });
+
+    jsonFileInput.addEventListener('change', e => {
+        const f = e.target.files[0];
+        fileNameSpan.textContent     = f ? f.name : 'لم يتم اختيار ملف';
+        processFileBtn.style.display = f ? 'block' : 'none';
+    });
+
+    processFileBtn.addEventListener('click', () => {
+        const file = jsonFileInput.files[0];
+        if (!file) return showStatus('الرجاء اختيار ملف أولاً.', 'error');
+        showUploadModal([
+            { value: 'add',     title: 'إضافة البيانات الجديدة',  description: 'إضافة السجلات الجديدة فقط (تخطي المكررة)' },
+            { value: 'replace', title: 'استبدال جميع البيانات', description: 'حذف جميع البيانات الحالية وإضافة البيانات الجديدة' }
+        ], mode => { processUploadedFile(file, mode); hideFileUploadUI(); });
+    });
+
+    cancelFileBtn.addEventListener('click', hideFileUploadUI);
+
+    document.getElementById('selectAllBtn').addEventListener('click', () => {
+        document.querySelectorAll('.data-table tbody input[type="checkbox"]').forEach(cb => {
+            const id = parseInt(cb.closest('tr').dataset.id);
+            if (!isNaN(id)) {
+                cb.checked = true;
+                multiSelectedIds.add(id);
+                cb.closest('tr').classList.add('multi-selected');
+            }
+        });
+        updateStatistics();
+        updateSelectAllCheckbox();
+        showStatus(`تم تحديد ${multiSelectedIds.size} سجل.`, 'success');
+    });
+
+    document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        clearSelection();
+        showStatus('تم إلغاء تحديد جميع السجلات.', 'success');
+    });
+
+    selectAllCheckbox.addEventListener('change', e => {
+        document.querySelectorAll('.data-table tbody input[type="checkbox"]').forEach(cb => {
+            const id = parseInt(cb.closest('tr').dataset.id);
+            if (!isNaN(id)) {
+                cb.checked = e.target.checked;
+                e.target.checked ? multiSelectedIds.add(id) : multiSelectedIds.delete(id);
+                cb.closest('tr').classList.toggle('multi-selected', e.target.checked);
+            }
+        });
+        updateStatistics();
+    });
+
+    document.getElementById('firstPageBtn').addEventListener('click', () => { currentPage = 1; renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value); });
+    document.getElementById('prevPageBtn').addEventListener('click', ()  => { if (currentPage > 1) { currentPage--; renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value); } });
+    document.getElementById('nextPageBtn').addEventListener('click', ()  => {
+        const tp = Math.ceil(filteredRecords / recordsPerPage) || 1;
+        if (currentPage < tp) { currentPage++; renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value); }
+    });
+    document.getElementById('lastPageBtn').addEventListener('click', () => {
+        currentPage = Math.ceil(filteredRecords / recordsPerPage) || 1;
+        renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+    });
+
+    // ─── Delete Selected with Password ───────────────────────
+    const DELETE_PASSWORD = 'anakyou2026';
+    const pwModalOverlay  = document.getElementById('pwModalOverlay');
+    const pwInput         = document.getElementById('pwInput');
+    const pwConfirmBtn    = document.getElementById('pwConfirmBtn');
+    const pwCancelBtn     = document.getElementById('pwCancelBtn');
+    const pwToggleBtn     = document.getElementById('pwToggleBtn');
+    const pwErrorText     = document.getElementById('pwErrorText');
+    const pwDeleteCount   = document.getElementById('pwDeleteCount');
+
+    function openPasswordModal() {
+        if (multiSelectedIds.size === 0) return showStatus('الرجاء تحديد سجلات أولاً.', 'error');
+        pwDeleteCount.textContent = multiSelectedIds.size;
+        pwInput.value = '';
+        pwErrorText.textContent = '';
+        pwInput.classList.remove('pw-error');
+        pwInput.type = 'password';
+        pwToggleBtn.textContent = '👁';
+        pwModalOverlay.classList.add('open');
+        setTimeout(() => pwInput.focus(), 100);
+    }
+
+    function closePasswordModal() {
+        pwModalOverlay.classList.remove('open');
+        pwInput.value = '';
+        pwErrorText.textContent = '';
+        pwInput.classList.remove('pw-error');
+    }
+
+    async function executeDeleteSelected() {
+        const ids = Array.from(multiSelectedIds);
+        let deleted = 0;
+        for (const id of ids) {
+            try { db.run('DELETE FROM properties WHERE id=?;', [id]); deleted++; }
+            catch(e) { console.error('Delete error for id', id, e); }
+        }
+        multiSelectedIds.clear();
+        selectedRowId = null;
+        clearInputs();
+        await saveDbToIndexedDB();
+        await renderTable(searchQueryInput.value.trim(), sendingPartyFilter.value);
+        await updateStatistics();
+        showStatus(`تم حذف ${deleted} سجل بنجاح.`, 'success');
+    }
+
+    document.getElementById('deleteSelectedBtn').addEventListener('click', openPasswordModal);
+
+    pwConfirmBtn.addEventListener('click', async () => {
+        if (pwInput.value === DELETE_PASSWORD) {
+            closePasswordModal();
+            await executeDeleteSelected();
+        } else {
+            pwInput.classList.remove('pw-error');
+            void pwInput.offsetWidth; // reflow to re-trigger animation
+            pwInput.classList.add('pw-error');
+            pwErrorText.textContent = '❌ كلمة المرور غير صحيحة. حاول مرة أخرى.';
+            pwInput.value = '';
+            pwInput.focus();
+        }
+    });
+
+    pwInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') pwConfirmBtn.click();
+        if (e.key === 'Escape') closePasswordModal();
+        // Clear error on any new input
+        if (e.key !== 'Enter' && e.key !== 'Escape') {
+            pwInput.classList.remove('pw-error');
+            pwErrorText.textContent = '';
+        }
+    });
+
+    pwToggleBtn.addEventListener('click', () => {
+        if (pwInput.type === 'password') { pwInput.type = 'text'; pwToggleBtn.textContent = '🙈'; }
+        else { pwInput.type = 'password'; pwToggleBtn.textContent = '👁'; }
+        pwInput.focus();
+    });
+
+    pwCancelBtn.addEventListener('click', closePasswordModal);
+    pwModalOverlay.addEventListener('click', e => { if (e.target === pwModalOverlay) closePasswordModal(); });
+
+    // ─── Boot ────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', initDb);
+</script>
+</body>
+</html>
